@@ -207,6 +207,9 @@
 
   function attachEvents() {
     document.getElementById('rg-tab-name').addEventListener('input', e => state.tabName = e.target.value);
+    document.getElementById('rg-tab-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') fetchData();
+    });
     document.getElementById('rg-fetch-btn').addEventListener('click', fetchData);
     document.getElementById('rg-download-btn').addEventListener('click', downloadPng);
   }
@@ -261,19 +264,29 @@
       const text = await res.text();
       const table = parseCsv(text);
 
+      // ヘッダー行（「順位」という文字がある行）を自動で探し、そこから読み取る
+      let headerRow = -1, rankCol = -1;
+      for (let r = 0; r < table.length; r++) {
+        const idx = table[r].findIndex(c => (c || '').trim() === '順位');
+        if (idx !== -1) { headerRow = r; rankCol = idx; break; }
+      }
+
       const parsed = [];
-      for (let r = 3; r < table.length && parsed.length < 5; r++) {
-        const row = table[r];
-        if (!row) continue;
-        const rank = row[6];
-        const name = row[7];
-        const pts = row[8];
-        if (!name || name === '-') continue;
-        parsed.push({ rank: rank || String(parsed.length + 1), name, points: pts || '0' });
+      if (headerRow !== -1) {
+        const nameCol = rankCol + 1, ptsCol = rankCol + 2;
+        for (let r = headerRow + 1; r < table.length && parsed.length < 5; r++) {
+          const row = table[r];
+          if (!row) continue;
+          const rank = row[rankCol];
+          const name = row[nameCol];
+          const pts = row[ptsCol];
+          if (!name || name === '-') continue;
+          parsed.push({ rank: rank || String(parsed.length + 1), name, points: pts || '0' });
+        }
       }
 
       if (parsed.length === 0) {
-        state.status = 'ランキングデータが見つかりませんでした（G〜I列を確認してください）';
+        state.status = 'ランキングデータが見つかりませんでした（「順位」という見出しのある表を確認してください）';
         state.statusError = true;
       } else {
         state.rows = parsed;
