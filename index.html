@@ -6,7 +6,7 @@
 <title>ランキング画像ジェネレーター</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <div id="app-root"></div>
@@ -116,7 +116,7 @@
   .rg-overlay-pts {
     color: #c21f1f;
     text-align: right;
-    font-family: "Bebas Neue", Arial, sans-serif;
+    font-family: "Anton", Arial, sans-serif;
     -webkit-text-stroke: 0.02em #c21f1f;
     paint-order: stroke fill;
     text-shadow:
@@ -351,7 +351,7 @@
       const ptsValue = formatPoints(row.points);
       if (ptsValue !== '') {
         const availW = (PTS_RIGHT - PTS_LEFT_BOUND) * scale;
-        const ptsSize = fitFontSize(ptsValue, ptsFontSize, availW, '900 SIZEpx "Bebas Neue",Arial,sans-serif');
+        const ptsSize = fitFontSize(ptsValue, ptsFontSize, availW, '900 SIZEpx "Anton",Arial,sans-serif');
         const ptsEl = document.createElement('div');
         ptsEl.className = 'rg-overlay-pts';
         ptsEl.textContent = ptsValue;
@@ -428,10 +428,10 @@
       if (ptsValue !== '') {
         const availW = PTS_RIGHT - PTS_LEFT_BOUND;
         let ptsSize = ptsFontSize;
-        ctx.font = `900 ${ptsSize}px "Bebas Neue",Arial,sans-serif`;
+        ctx.font = `900 ${ptsSize}px "Anton",Arial,sans-serif`;
         while (ctx.measureText(ptsValue).width > availW && ptsSize > 18) {
           ptsSize -= 2;
-          ctx.font = `900 ${ptsSize}px "Bebas Neue",Arial,sans-serif`;
+          ctx.font = `900 ${ptsSize}px "Anton",Arial,sans-serif`;
         }
         ctx.textAlign = 'right';
         ctx.shadowColor = 'rgba(255,255,255,0.5)';
