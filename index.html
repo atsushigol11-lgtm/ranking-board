@@ -102,7 +102,7 @@
   }
   .rg-overlay-name {
     color: #fffdf5;
-    -webkit-text-stroke: 1.4px #c9962f;
+    -webkit-text-stroke: 0.024em #c9962f;
     paint-order: stroke fill;
     text-shadow:
       0 0 18px rgba(255,215,120,0.65),
@@ -115,7 +115,7 @@
     text-align: right;
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
-    -webkit-text-stroke: 1.5px #c21f1f;
+    -webkit-text-stroke: 0.025em #c21f1f;
     paint-order: stroke fill;
     text-shadow:
       0 0 8px rgba(255,255,255,0.5),
@@ -434,7 +434,7 @@
         ctx.textAlign = 'right';
         ctx.shadowColor = 'rgba(255,255,255,0.5)';
         ctx.shadowBlur = 5;
-        ctx.lineWidth = Math.max(1.5, ptsSize * 0.045);
+        ctx.lineWidth = Math.max(0.8, ptsSize * 0.035);
         ctx.strokeStyle = '#c21f1f';
         ctx.strokeText(ptsValue, PTS_RIGHT, centerY);
         ctx.fillStyle = '#c21f1f';
