@@ -101,12 +101,14 @@
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
   }
   .rg-overlay-name {
-    color: #ffffff;
+    color: #fffdf5;
+    -webkit-text-stroke: 1.4px #c9962f;
+    paint-order: stroke fill;
     text-shadow:
-      0 0 14px rgba(255,215,120,0.55),
-      0 3px 6px rgba(0,0,0,0.7),
+      0 0 18px rgba(255,215,120,0.65),
+      0 3px 6px rgba(0,0,0,0.75),
       0 0 2px rgba(0,0,0,0.9);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
   }
   .rg-overlay-pts {
     color: #c21f1f;
@@ -135,8 +137,8 @@
     { centerY: 722, height: 76 },
   ];
   const NAME_LEFT = 235, NAME_MAXW = 660;
-  const PTS_RIGHT = 1155; // right edge for the number, leaving a gap before the printed "pt"
-  const PTS_LEFT_BOUND = 945;
+  const PTS_RIGHT = 1172; // right edge for the number, leaving a small gap before the printed "pt"
+  const PTS_LEFT_BOUND = 935; // usable left bound so 5-digit numbers have room
 
   function currentMonthTab() {
     const m = new Date().getMonth() + 1;
@@ -296,6 +298,8 @@
 
       const ptsValue = formatPoints(row.points);
       if (ptsValue !== '') {
+        const availW = (PTS_RIGHT - PTS_LEFT_BOUND) * scale;
+        const ptsSize = fitFontSize(ptsValue, ptsFontSize, availW, 'italic 900 SIZEpx Georgia,"Times New Roman",serif');
         const ptsEl = document.createElement('div');
         ptsEl.className = 'rg-overlay-pts';
         ptsEl.textContent = ptsValue;
@@ -303,10 +307,22 @@
         ptsEl.style.width = ((PTS_RIGHT - PTS_LEFT_BOUND) * scale) + 'px';
         ptsEl.style.top = centerY + 'px';
         ptsEl.style.transform = 'translateY(-50%)';
-        ptsEl.style.fontSize = ptsFontSize + 'px';
+        ptsEl.style.fontSize = ptsSize + 'px';
         wrap.appendChild(ptsEl);
       }
     });
+  }
+
+  const _measureCanvas = document.createElement('canvas');
+  const _measureCtx = _measureCanvas.getContext('2d');
+  function fitFontSize(text, maxSize, availWidth, fontTemplate) {
+    let size = maxSize;
+    _measureCtx.font = fontTemplate.replace('SIZE', size);
+    while (_measureCtx.measureText(text).width > availWidth && size > 14) {
+      size -= 2;
+      _measureCtx.font = fontTemplate.replace('SIZE', size);
+    }
+    return size;
   }
 
   function downloadPng() {
@@ -328,9 +344,9 @@
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
       ctx.font = `900 ${nameFontSize}px "Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif`;
-      ctx.fillStyle = '#ffffff';
       ctx.shadowColor = 'rgba(255,215,120,0.6)';
       ctx.shadowBlur = 16;
+      ctx.fillStyle = '#fffdf5';
       ctx.fillText(row.name, NAME_LEFT, centerY);
       ctx.shadowColor = 'rgba(0,0,0,0.6)';
       ctx.shadowBlur = 6;
@@ -339,14 +355,23 @@
       ctx.shadowColor = 'transparent';
       ctx.shadowBlur = 0;
       ctx.shadowOffsetY = 0;
+      ctx.lineWidth = Math.max(1.2, nameFontSize * 0.035);
+      ctx.strokeStyle = '#c9962f';
+      ctx.strokeText(row.name, NAME_LEFT, centerY);
 
       const ptsValue = formatPoints(row.points);
       if (ptsValue !== '') {
+        const availW = PTS_RIGHT - PTS_LEFT_BOUND;
+        let ptsSize = ptsFontSize;
+        ctx.font = `italic 900 ${ptsSize}px Georgia,"Times New Roman",serif`;
+        while (ctx.measureText(ptsValue).width > availW && ptsSize > 18) {
+          ptsSize -= 2;
+          ctx.font = `italic 900 ${ptsSize}px Georgia,"Times New Roman",serif`;
+        }
         ctx.textAlign = 'right';
-        ctx.font = `italic 900 ${ptsFontSize}px Georgia,"Times New Roman",serif`;
         ctx.shadowColor = 'rgba(255,255,255,0.5)';
         ctx.shadowBlur = 5;
-        ctx.lineWidth = Math.max(1.5, ptsFontSize * 0.045);
+        ctx.lineWidth = Math.max(1.5, ptsSize * 0.045);
         ctx.strokeStyle = '#c21f1f';
         ctx.strokeText(ptsValue, PTS_RIGHT, centerY);
         ctx.fillStyle = '#c21f1f';
