@@ -264,29 +264,38 @@
       const text = await res.text();
       const table = parseCsv(text);
 
-      // ヘッダー行（「順位」という文字がある行）を自動で探し、そこから読み取る
-      let headerRow = -1, rankCol = -1;
+      // 「1→2→3」と縦に連続する列を探す（誤検出防止のため3連続を要求）
+      const parsed = [];
+      let rankCol = -1, startRow = -1;
+      outer:
       for (let r = 0; r < table.length; r++) {
-        const idx = table[r].findIndex(c => (c || '').trim() === '順位');
-        if (idx !== -1) { headerRow = r; rankCol = idx; break; }
+        const row = table[r] || [];
+        for (let c = 0; c < row.length; c++) {
+          if ((row[c] || '').trim() === '1') {
+            const next1 = table[r+1] || [];
+            const next2 = table[r+2] || [];
+            if ((next1[c] || '').trim() === '2' && (next2[c] || '').trim() === '3') {
+              rankCol = c; startRow = r;
+              break outer;
+            }
+          }
+        }
       }
 
-      const parsed = [];
-      if (headerRow !== -1) {
-        const nameCol = rankCol + 1, ptsCol = rankCol + 2;
-        for (let r = headerRow + 1; r < table.length && parsed.length < 5; r++) {
-          const row = table[r];
-          if (!row) continue;
-          const rank = row[rankCol];
-          const name = row[nameCol];
-          const pts = row[ptsCol];
+      if (rankCol !== -1) {
+        for (let r = startRow; r < table.length && parsed.length < 5; r++) {
+          const row = table[r] || [];
+          const rank = (row[rankCol] || '').trim();
+          const name = (row[rankCol+1] || '').trim();
+          const pts = (row[rankCol+2] || '').trim();
+          if (!rank) break;
           if (!name || name === '-') continue;
-          parsed.push({ rank: rank || String(parsed.length + 1), name, points: pts || '0' });
+          parsed.push({ rank, name, points: pts || '0' });
         }
       }
 
       if (parsed.length === 0) {
-        state.status = 'ランキングデータが見つかりませんでした（「順位」という見出しのある表を確認してください）';
+        state.status = 'ランキングデータが見つかりませんでした（順位・名前・獲得数の表を確認してください）';
         state.statusError = true;
       } else {
         state.rows = parsed;
