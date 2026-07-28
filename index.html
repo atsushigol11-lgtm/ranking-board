@@ -113,9 +113,11 @@
     text-align: right;
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
+    -webkit-text-stroke: 1.5px #c21f1f;
+    paint-order: stroke fill;
     text-shadow:
-      0 0 8px rgba(255,255,255,0.4),
-      0 1px 2px rgba(0,0,0,0.25);
+      0 0 8px rgba(255,255,255,0.5),
+      0 2px 3px rgba(0,0,0,0.4);
   }
 </style>
 <script>
@@ -133,12 +135,17 @@
     { centerY: 722, height: 76 },
   ];
   const NAME_LEFT = 235, NAME_MAXW = 660;
-  const PTS_RIGHT = 1188; // right edge for the number, just before the printed "pt"
+  const PTS_RIGHT = 1155; // right edge for the number, leaving a gap before the printed "pt"
   const PTS_LEFT_BOUND = 945;
 
+  function currentMonthTab() {
+    const m = new Date().getMonth() + 1;
+    return `${m}月`;
+  }
+
   let state = {
-    sheetId: '',
-    tabName: '7月',
+    sheetId: '1HfNaiULD7u0Az-hIJgz9ukd7k5AfUcaQegUOv4rj9ZA',
+    tabName: currentMonthTab(),
     rows: [], // {rank, name, points}
     status: '',
     statusError: false,
@@ -147,24 +154,17 @@
   function render() {
     root.innerHTML = `
       <div class="rg-controls">
-        <h2>▸ スプレッドシート連携</h2>
+        <h2>▸ ランキング（${escapeHtml(state.tabName)} ・ 自動判定）</h2>
         <div class="rg-row">
-          <label>スプレッドシートID</label>
-          <input id="rg-sheet-id" type="text" placeholder="URLの /d/ と /edit の間の文字列" value="${escapeAttr(state.sheetId)}">
-        </div>
-        <div class="rg-row">
-          <label>タブ名（月）</label>
+          <label>タブ名を変更</label>
           <input id="rg-tab-name" type="text" placeholder="例: 7月" value="${escapeAttr(state.tabName)}">
         </div>
         <div class="rg-row">
-          <button class="rg-btn" id="rg-fetch-btn">スプレッドシートから読み込む</button>
+          <button class="rg-btn" id="rg-fetch-btn">最新の状態に更新</button>
           <button class="rg-btn rg-download" id="rg-download-btn" ${state.rows.length ? '' : 'disabled'}>画像をダウンロード</button>
         </div>
         <div class="rg-status ${state.statusError ? 'error' : ''}">${escapeHtml(state.status)}</div>
-        <div class="rg-hint">
-          ※ スプレッドシートの共有設定を「リンクを知っている全員が閲覧可」にしておいてください。<br>
-          ※ 各月タブのG〜I列（順位・名前・獲得数）を読み込みます。
-        </div>
+        <div class="rg-hint">※ 通常は今月のタブを自動で開きます。過去の月を見たい時だけ上の欄を書き換えてください。</div>
       </div>
       <div class="rg-board-wrap" id="rg-board-wrap">
         <img id="rg-bg-img" src="${BG_IMAGE}">
@@ -186,7 +186,6 @@
   }
 
   function attachEvents() {
-    document.getElementById('rg-sheet-id').addEventListener('input', e => state.sheetId = e.target.value);
     document.getElementById('rg-tab-name').addEventListener('input', e => state.tabName = e.target.value);
     document.getElementById('rg-fetch-btn').addEventListener('click', fetchData);
     document.getElementById('rg-download-btn').addEventListener('click', downloadPng);
@@ -345,9 +344,12 @@
       if (ptsValue !== '') {
         ctx.textAlign = 'right';
         ctx.font = `italic 900 ${ptsFontSize}px Georgia,"Times New Roman",serif`;
+        ctx.shadowColor = 'rgba(255,255,255,0.5)';
+        ctx.shadowBlur = 5;
+        ctx.lineWidth = Math.max(1.5, ptsFontSize * 0.045);
+        ctx.strokeStyle = '#c21f1f';
+        ctx.strokeText(ptsValue, PTS_RIGHT, centerY);
         ctx.fillStyle = '#c21f1f';
-        ctx.shadowColor = 'rgba(255,255,255,0.4)';
-        ctx.shadowBlur = 4;
         ctx.fillText(ptsValue, PTS_RIGHT, centerY);
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
@@ -363,6 +365,9 @@
   }
 
   render();
+  if (state.sheetId && state.tabName) {
+    fetchData();
+  }
 
   document.getElementById('rg-bg-img') && (document.getElementById('rg-bg-img').onload = positionOverlays);
 })();
